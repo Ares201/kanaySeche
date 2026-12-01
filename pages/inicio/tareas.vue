@@ -10,6 +10,7 @@
 
     <v-card class="filters" outlined>
       <v-text-field v-model.trim="search" dense outlined hide-details clearable prepend-inner-icon="mdi-magnify" label="Buscar tarea" />
+      <v-select v-model="estadoFiltro" :items="estados" dense outlined hide-details clearable label="Estado" />
       <v-select v-model="prioridadFiltro" :items="prioridades" dense outlined hide-details clearable label="Prioridad" />
       <v-select v-model="origenFiltro" :items="origenes" dense outlined hide-details clearable label="Origen" />
     </v-card>
@@ -103,7 +104,7 @@ export default {
     return {
       tareas: [], personal: [], estados: ESTADOS_TAREA, prioridades: PRIORIDADES_TAREA,
       origenes: [{ text: 'Creadas por mí', value: 'propias' }, { text: 'Compartidas conmigo', value: 'compartidas' }],
-      search: '', prioridadFiltro: null, origenFiltro: null, viewMode: 'kanban', loading: false, saving: false,
+      search: '', estadoFiltro: null, prioridadFiltro: null, origenFiltro: null, viewMode: 'kanban', loading: false, saving: false,
       openedNotificationId: null, kanbanColumns: {}, dialog: false, editingId: null, readOnly: false, form: createEmptyTareaForm(),
       comments: [], commentDraft: '', commentSaving: false, commentsLoading: false, commentError: '', commentAllowed: true, commentGeneration: 0,
       headers: [
@@ -121,9 +122,10 @@ export default {
       const term = String(this.search || '').toLowerCase()
       return this.tareasVisibles.filter(tarea => {
         const matchesSearch = !term || tarea.titulo.toLowerCase().includes(term) || tarea.descripcion.toLowerCase().includes(term)
+        const matchesStatus = !this.estadoFiltro || tarea.estado === this.estadoFiltro
         const matchesPriority = !this.prioridadFiltro || tarea.prioridad === this.prioridadFiltro
         const matchesOrigin = !this.origenFiltro || (this.origenFiltro === 'propias' ? this.canEdit(tarea) : !this.canEdit(tarea))
-        return matchesSearch && matchesPriority && matchesOrigin
+        return matchesSearch && matchesStatus && matchesPriority && matchesOrigin
       })
     },
     personalDisponible() { return this.personal.filter(persona => persona.estado && persona.id !== (this.editingId ? this.form.creadorId : this.currentUser.id)) }
